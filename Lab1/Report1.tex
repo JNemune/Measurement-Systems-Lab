@@ -1,0 +1,174 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{listings}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+\title{Report on Assignments\\
+{\footnotesize Measurement Systems Laboratory Session \#1}
+}
+
+\author{
+    \IEEEauthorblockN{Mohammad Javad Mohammadi \\ 810600129}
+    \IEEEauthorblockA{\textit{School of Mechanical Engineering} \\
+    \textit{University of Tehran} \\
+    Tehran, Iran \\
+    JNemune2002@gmail.com}
+    \and
+    \IEEEauthorblockN{Mohammad Mahdi Hemmati \\ 810601288}
+    \IEEEauthorblockA{\textit{School of Mechanical Engineering} \\
+    \textit{University of Tehran} \\
+    Tehran, Iran \\
+    mohammadhematy100@gmail.com}
+}
+
+
+\maketitle
+
+\begin{abstract}
+This document provides a concise report on the laboratory session assignments aimed at introducing microcontrollers, programming, and communication using Arduino Uno development board. Each task is designed to enhance understanding and hands-on experience with digital I/Os and basic circuit design.
+\end{abstract}
+
+\begin{IEEEkeywords}
+microcontroller, Arduino Uno, digital I/O, circuit design
+\end{IEEEkeywords}
+
+\section{Overview of Experiment Process and Goals}
+The experiments in this session were focused on introducing the fundamentals of microcontrollers, specifically utilizing the Arduino Uno board, and gaining practical skills in programming and interfacing.
+
+\subsection{Assignment 1: Blinking LED}
+
+\begin{figure}[htbp]
+    \centerline{\includegraphics[width=\linewidth]{blinking_LED_circuit.png}}
+    \caption{Blinking LED circuit diagram}
+    \label{fig:blinking_LED_circuit}
+\end{figure}
+
+The goal of this task was to design and implement a circuit to make an LED blink with a user-defined time interval. This exercise emphasized understanding digital output functionality, and utilizing the Arduino IDE for programming while reporting the LED's status via the serial monitor.
+
+\subsection{Assignment 2: LED Light Control}
+
+\begin{figure}[htbp]
+    \centerline{\includegraphics[width=\linewidth]{led_light_control_circuit.png}}
+    \caption{LED light control circuit diagram}
+    \label{fig:led_light_control_circuit}
+\end{figure}
+
+This task aimed to build a light control system using a photoresistor to sense ambient illumination. The goal was to process the sensor data, adjust an LED's brightness through pulse-width modulation (PWM), and implement a voltage divider circuit for light measurement. It offered hands-on experience in combining analog input with digital output control.
+
+\section{Circuit Description}
+This section provides a detailed explanation of the circuits used in both assignments, including their design, functionality, and associated Arduino ports.
+
+\subsection{Assignment 1: Blinking LED}
+The circuit for the blinking LED task is straightforward. It consists of:
+\begin{itemize}
+    \item A 220-ohm resistor connected in series with an LED to limit the current flowing through the LED.
+    \item The LED's anode is connected to the digital pin \texttt{Blink\_Pin} (Pin 2), while the cathode is connected to the ground (GND).
+\end{itemize}
+The resistor ensures that the LED operates within its safe current range, preventing damage due to excessive current. The Arduino Uno's digital pin is used to control the LED's state (ON/OFF) by sending HIGH (5V) or LOW (0V) signals. The blinking effect is achieved by toggling the pin state with a delay, as implemented in the \texttt{blink()} function.
+
+\subsection{Assignment 2: LED Light Control}
+The circuit for the LED light control task is more complex and involves:
+\begin{itemize}
+    \item A photoresistor (light-dependent resistor) connected in a voltage divider configuration with a fixed resistor (\texttt{R1} = 220 ohms).
+    \item The voltage divider's output is connected to the analog pin \texttt{LightControl\_Pin} (Pin A0) to measure the voltage corresponding to the photoresistor's resistance.
+    \item An LED connected to the PWM pin \texttt{PWM\_Pin} (Pin 3) for brightness control.
+\end{itemize}
+The photoresistor's resistance varies with ambient light intensity, and the voltage divider translates this resistance change into a measurable voltage. The Arduino Uno reads this voltage using the \texttt{analogRead()} function, which maps the input voltage (0-5V) to integer values (0-1023). The measured voltage is then used to calculate the photoresistor's resistance and interpolate the illumination level using the lookup table provided.
+
+The LED's brightness is adjusted based on the illumination level using PWM (Pulse Width Modulation). The \texttt{analogWrite()} function generates a PWM signal on Pin 3, where the duty cycle is proportional to the calculated illumination. This ensures that the LED brightness decreases as ambient light increases, and vice versa.
+
+\subsection{Arduino Ports and Functions}
+\begin{itemize}
+    \item \textbf{Analog Read:} The analog pins (A0 to A5) on the Arduino Uno are connected to the ADC (Analog-to-Digital Converter). The \texttt{analogRead()} function maps input voltages (0-5V) to integer values (0-1023) with a resolution of 10 bits.
+    \item \textbf{PWM:} The Arduino Uno has six PWM pins (3, 5, 6, 9, 10, and 11). These pins are controlled by timers, and the \texttt{analogWrite()} function generates PWM signals with duty cycles ranging from 0 (always OFF) to 255 (always ON).
+\end{itemize}
+For more details on analog read and PWM functionality, refer to Arduino's official documentation.
+
+\appendices
+\section{Code Implementation}
+The following section contains the code implementation for both assignments.
+
+\lstset{language=C++,               
+        basicstyle=\ttfamily\small, 
+        keywordstyle=\color{blue},  
+        commentstyle=\color{green}, 
+        stringstyle=\color{red},    
+        breaklines=true,            
+        showstringspaces=false,     
+        numbers=left,               
+        numberstyle=\tiny\color{gray} 
+}
+
+\begin{lstlisting}
+// Global Variables
+const int Blink_Pin = 2; // Pin for blinking LED
+const int LightControl_Pin = A0; // Analog pin for light sensor
+const int PWM_Pin = 3; // PWM pin for LED brightness
+float R[] = {15000000, 1000000, 75000, 30000, 17000, 15000, 3800, 2800, 1400, 47, 10};
+float L[] = {0.001, 0.1, 35, 72, 157, 200, 1380, 3700, 7300, 23000, 100000};
+
+// Setup Function
+void setup() {
+  Serial.begin(9600); // Start serial communication
+  pinMode(Blink_Pin, OUTPUT); // Blink pin as output
+  pinMode(LightControl_Pin, INPUT); // Light control pin as input
+  pinMode(PWM_Pin, OUTPUT); // PWM pin as output
+}
+
+// Blinking Function for Assignment 1
+void blink(int duration) {
+  digitalWrite(Blink_Pin, HIGH); // Turn LED ON
+  Serial.println("On"); // Print LED ON status
+  delay(duration); // Wait for duration
+  digitalWrite(Blink_Pin, LOW); // Turn LED OFF
+  Serial.println("Off"); // Print LED OFF status
+  delay(duration); // Wait for duration
+}
+
+// Interpolation Function for Assignment 2
+float interpolation(float R2) {
+  float Lout;
+  for (int i = 0; i < 10; i++) {
+    if (R2 <= R[i] && R2 >= R[i + 1]) {
+      float a = (L[i] - L[i + 1]) / (R[i] - R[i + 1]);
+      float b = L[i + 1];
+      Lout = b + a * (R2 - R[i + 1]);
+    } else if (R2 > R[0]) {
+      Lout = L[0];
+    } else if (R2 < R[10]) {
+      Lout = L[10];
+    }
+  }
+  return Lout;
+}
+
+// Illumination Function for Assignment 2
+void illumination() {
+  float R1 = 220, Vs = 5, R2, Lout, k = 5.0 / 1024;
+  float Vout = analogRead(LightControl_Pin) * k;
+  R2 = R1 * (Vout / (Vs - Vout));
+  Lout = interpolation(R2);
+  int voltage = 255 - map(Lout, 30, 20000, 0, 255);
+  analogWrite(PWM_Pin, voltage);
+  Serial.println(Lout);
+}
+
+// Loop Function
+void loop() {
+  // Uncomment the desired function below
+  // blink(500); // For Assignment 1
+  // illumination(); // For Assignment 2
+}
+\end{lstlisting}
+
+\end{document}

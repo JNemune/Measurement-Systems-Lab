@@ -1,0 +1,280 @@
+\documentclass[conference]{IEEEtran}
+
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{listings}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+\title{Report on Assignments\\
+{\footnotesize Measurement Systems Laboratory Session \#2}
+}
+
+\author{
+    \IEEEauthorblockN{Mohammad Javad Mohammadi \\ 810600129}
+    \IEEEauthorblockA{\textit{School of Mechanical Engineering} \\
+    \textit{University of Tehran} \\
+    Tehran, Iran \\
+    JNemune2002@gmail.com}
+    \and
+    \IEEEauthorblockN{Mohammad Mahdi Hemmati \\ 810601288}
+    \IEEEauthorblockA{\textit{School of Mechanical Engineering} \\
+    \textit{University of Tehran} \\
+    Tehran, Iran \\
+    mohammadhematy100@gmail.com}
+}
+
+\maketitle
+
+\begin{abstract}
+This document provides a concise report on the laboratory session assignments focusing on interrupts, clocks, counters, and timers using the Arduino Uno development board. The session aimed to enhance understanding and provide hands-on experience with hardware and timer-based interrupts, alongside practical applications in building a chronometer and an encoder.
+\end{abstract}
+
+\begin{IEEEkeywords}
+microcontroller, Arduino Uno, interrupts, timers, chronometer, encoder, opto-switch, hardware interrupts, timer interrupts
+\end{IEEEkeywords}
+
+\section{Overview of Experiment Process and Goals}
+
+The experiments in this session were focused on understanding various types of interrupts, getting familiar with clocks and counters, learning about timers and how to use them, and gaining hands-on experience with hardware and timer-based interrupts.
+
+\subsection{Assignment 1: Chronometer}
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\linewidth]{1.png}} % Assuming 1.png is the schematic for assignment 1
+\caption{Chronometer circuit diagram}
+\label{fig:chrono_circuit}
+\end{figure}
+
+The goal of this task was to make a simple chronometer using two pushbuttons. One button was to start/stop the chronometer, and the other was to reset its value. An additional LED was required to blink once each second, independent of the chronometer's state. The chronometer value should be kept upon pushing the stop button and only reset by the reset button. The program was required to report the elapsed time in microseconds via the serial monitor after the stop button is pushed. The tasks involved designing and implementing the circuitry, programming the LED blink, sensing pushbutton presses, implementing the reset and time measurement logic, and reporting the time via UART.
+
+\subsection{Assignment 2: Build an encoder}
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\linewidth]{2.png}} % Assuming 2.png is the schematic for assignment 2
+\caption{Encoder circuit diagram using opto-switch module}
+\label{fig:encoder_circuit}
+\end{figure}
+
+This task involved building a simple encoder using an opto-switch module. An encoder is a sensor that translates position into an electronic signal. The task required designing and making an encoder disk or scale, designing and implementing the required circuitry for the opto-switch module, and programming the microcontroller to sense state changes from the module. The program needed to report the position and speed of the encoder disk or scale. Additionally, an LED was required to toggle each time a state change is received from the module. An opto-switch comprises a photo emitter and a photodetector in a single package, with a slot for an opaque object to break the beam, causing associated circuitry to change state.
+
+\section{Circuit Description}
+
+This section provides a detailed explanation of the circuits used in both assignments, including their design, functionality, and associated Arduino ports.
+
+\subsection{Assignment 1: Chronometer}
+
+The circuit for the chronometer task involves pushbuttons connected to specific interrupt-capable pins on the Arduino Uno, along with an LED for the periodic blink.
+\begin{itemize}
+    \item \textbf{Pushbuttons:} Two pushbuttons are used. One for Start/Stop is connected to digital pin 2, and the other for Reset is connected to digital pin 3. These pins were chosen because they are capable of generating hardware interrupts on the Arduino Uno. The pushbuttons are connected using an \texttt{INPUT\_PULLUP} configuration, which uses the internal pull-up resistors on the Arduino pins. An interrupt service routine (ISR) is attached to each pin to detect button presses. The \texttt{attachInterrupt} function is used with the \texttt{FALLING} mode, triggering the interrupt when the button is pressed and the signal transitions from \texttt{HIGH} (due to the pull-up) to \texttt{LOW}.
+    \item \textbf{LED:} The built-in LED (\texttt{LED\_BUILTIN}) is used for the periodic blink. It is configured as an output pin. The blinking is controlled by a timer-based interrupt.
+    \item \textbf{Serial Communication:} The serial monitor is used to report the elapsed time.
+\end{itemize}
+
+The timing for the LED blink is handled using Timer1. Timer1 is initialized to a period of 1,000,000 microseconds (1 second), and a function (`Blink`) is attached to its interrupt. This function is called periodically by the timer's interrupt service routine, toggling the LED state. The chronometer timing itself uses the `millis()` function, which relies on Timer0.
+
+\subsection{Assignment 2: Build an encoder}
+
+The circuit for the encoder task utilizes an opto-switch module to detect movement and an LED to indicate state changes.
+\begin{itemize}
+    \item \textbf{Opto-switch Module:} An opto-switch module is used as the sensor. The output of the opto-switch module is connected to digital pin 2 on the Arduino Uno. Pin 2 is capable of generating hardware interrupts. The \texttt{attachInterrupt} function is used with the \texttt{CHANGE} mode to trigger an interrupt whenever the output of the opto-switch changes state (from \texttt{HIGH} to \texttt{LOW} or \texttt{LOW} to \texttt{HIGH}) as the encoder disk rotates and breaks/unbreaks the light beam. The interrupt service routine (\texttt{count}) increments a pulse counter each time a state change is detected.
+    \item \textbf{LED:} The built-in LED (\texttt{LED\_BUILTIN}) is used to toggle its state with each state change detected by the opto-switch. It is configured as an output pin.
+    \item \textbf{Serial Communication:} The serial monitor is used to report the calculated angular velocity and total angle (\texttt{Teta}).
+\end{itemize}
+
+**Note on Schematic:** When creating the circuit schematic using software like Fritzing, the exact model of the opto-switch module used in the lab might not be available in the software's parts library. In such cases, a functionally equivalent component like the KY-010 Photo Interrupter Module is often used as a substitute in the schematic representation. This substitution was made for Figure \ref{fig:encoder_circuit} for illustrative purposes.
+
+\subsection{Arduino Ports and Functions}
+
+The assignments heavily utilize key features of the Arduino Uno microcontroller, particularly interrupts and timers.
+\begin{itemize}
+    \item \textbf{Hardware Interrupts:} The Arduino Uno's ATmega328P microcontroller supports hardware interrupts on digital pins 2 and 3. These interrupts are triggered by external events, such as a button press or a signal change from a sensor like an opto-switch. The \texttt{attachInterrupt(digitalPinToInterrupt(pin), ISR, mode)} function configures an external interrupt. The \texttt{digitalPinToInterrupt(pin)} function maps the Arduino pin number to the specific interrupt number. The ISR is a function that is executed when the interrupt is triggered. The \texttt{mode} parameter defines the trigger condition, such as \texttt{LOW}, \texttt{CHANGE}, \texttt{RISING}, or \texttt{FALLING}. In Assignment 1, \texttt{FALLING} was used for button presses, while in Assignment 2, \texttt{CHANGE} was used for the opto-switch. Hardware interrupts allow the microcontroller to respond quickly to events without continuously polling the input pins.
+    \item \textbf{Timers:} Timers in a microcontroller are free-running binary counters that increment based on a clock source. They are essential for precise delay generation, triggering events at predetermined times, and measuring time elapsed. Timers work independently of the main CPU program flow. The Arduino Uno's ATmega328P has three timers: Timer0 (8-bit), Timer1 (16-bit), and Timer2 (8-bit). Timer0 is used internally for functions like \texttt{delay()}, \texttt{millis()}, and \texttt{micros()}. Timer1, being 16-bit, allows for larger count values. Timer-based interrupts can be configured to trigger an ISR when a timer reaches a specific value or overflows. This is typically done periodically.
+    \item \textbf{Timer-Based Interrupts (using TimerOne Library):} Assignment 1 specifically uses a timer-based interrupt to achieve the periodic LED blink. The \texttt{TimerOne} library provides an easy way to configure Timer1 for this purpose on the ATmega328. Key functions from this library include \texttt{Timer1.initialize(microseconds)} to set the period of the timer interrupt and \texttt{Timer1.attachInterrupt(function)} to associate an ISR with the timer interrupt. This approach ensures the LED blinks reliably at a fixed interval regardless of the main program's complexity.
+    \item \textbf{Polling vs. Interrupts:} The sources contrast polling with interrupts. Polling involves continuous monitoring of device states, consuming microcontroller resources and potentially leading to variable response times. Interrupts, on the other hand, are signals that alert the processor to an event requiring immediate attention, allowing the processor to execute an ISR and then resume its main task, providing faster and more predictable responses. Assignments 1 and 2 demonstrate the use of interrupts for handling external events (button presses, opto-switch state changes) and timer events (periodic blink).
+\end{itemize}
+
+Other standard Arduino functions used include `pinMode()` to configure pins as input or output, `digitalWrite()` to control digital output pins, `Serial.begin()` to initialize serial communication, and `millis()` to get the elapsed time in milliseconds since the program started. Assignment 2 also uses basic arithmetic for calculating angular velocity and position based on the pulse count and time elapsed.
+
+\section{Code Implementation}
+
+The following section contains the code implementation for both assignments, utilizing the concepts of hardware and timer-based interrupts.
+
+\lstset{language=C++,
+basicstyle=\ttfamily\small,
+keywordstyle=\color{blue},
+commentstyle=\color{green},
+stringstyle=\color{red},
+breaklines=true,
+showstringspaces=false,
+numbers=left,
+numberstyle=\tiny\color{gray}
+}
+
+\subsection{Assignment 1: Chronometer Code}
+This code implements the chronometer logic, handling start/stop and reset via hardware interrupts on pins 2 and 3, and controlling a periodic LED blink using a Timer1 interrupt.
+\begin{lstlisting}
+#include <TimerOne.h> //
+
+volatile bool IsRunning = false; //
+volatile bool ResetFlag = false; //
+volatile bool LEDstate = false; //
+
+unsigned long StartTime = 0; //
+unsigned long ElapsedTime = 0; //
+volatile long t=0; //
+
+void setup() { //
+  Serial.begin(9600); //
+
+  pinMode(2, INPUT_PULLUP); // Start/Stop button
+  pinMode(3, INPUT_PULLUP); // Reset button
+
+  attachInterrupt(digitalPinToInterrupt(2), StartStop, FALLING); //
+  attachInterrupt(digitalPinToInterrupt(3), Reset, FALLING); //
+
+  pinMode(LED_BUILTIN, OUTPUT); // Set pin as output
+
+  Timer1.initialize(1000000); // Set timer period to 1 second
+  Timer1.attachInterrupt(Blink); // Attach Blink function to Timer1 interrupt
+
+} //
+
+void loop() { //
+  if (ResetFlag) //
+  {
+    ElapsedTime = 0; //
+    StartTime = millis(); //
+    ResetFlag = false; //
+  } //
+
+  if (IsRunning) //
+  {
+    ElapsedTime = millis() - StartTime; // Calculate elapsed time
+  } //
+
+} //
+
+void StartStop() // ISR for Start/Stop button
+{
+  if(millis()-t > 300) // Debounce logic
+  {
+    if (!IsRunning) { // If not running, record start time based on elapsed time
+      StartTime = millis() - ElapsedTime; //
+    } //
+    if(IsRunning) // If running, display time when stopped
+    {
+      DisplayTime(ElapsedTime); //
+    } //
+    IsRunning = !IsRunning; // Toggle running state
+  } //
+  t = millis(); // Update debounce timer
+} //
+
+void Reset() { // ISR for Reset button
+  ResetFlag = true; // Set reset flag
+} //
+
+void DisplayTime(unsigned long milliseconds) { // Function to format and display time
+  unsigned long seconds = milliseconds / 1000; //
+  unsigned long minutes = seconds / 60; //
+  unsigned long hours = minutes / 60; //
+
+  seconds = seconds%60; //
+  minutes = minutes%60; //
+  milliseconds = milliseconds%1000; //
+
+  Serial.print("Time: "); //
+  if (hours < 10) Serial.print("0"); //
+  Serial.print(hours); //
+  Serial.print(":"); //
+  if (minutes < 10) Serial.print("0"); //
+  Serial.print(minutes); //
+  Serial.print(":"); //
+  if (seconds < 10) Serial.print("0"); //
+  Serial.print(seconds); //
+  Serial.print("."); //
+  if (milliseconds < 100) Serial.print("0"); //
+  if (milliseconds < 10) Serial.print("0"); //
+  Serial.println (milliseconds); //
+} //
+
+void Blink() // ISR for Timer1 interrupt
+{
+  if(LEDstate) //
+  {
+    digitalWrite(LED_BUILTIN, HIGH); // Turn the LED on
+  } //
+  else //
+  {
+    digitalWrite(LED_BUILTIN, LOW); // Turn the LED off (Corrected comment from source)
+  } //
+  LEDstate = !LEDstate; // Toggle LED state
+} //
+\end{lstlisting}
+
+\subsection{Assignment 2: Encoder Code}
+This code uses a hardware interrupt on pin 2, triggered by the opto-switch state change, to count pulses and calculate angular velocity and position, also toggling the built-in LED with each pulse.
+\begin{lstlisting}
+volatile double NumOfPulses = 0; //
+double PulsesPerRevolution = 30 , DeltaTete , AngularVelocity , Teta=0; //
+
+unsigned long PrevTime = 0; //
+volatile bool LEDstate = false; //
+
+void setup() //
+{
+  Serial.begin(9600); //
+
+  pinMode(2, INPUT_PULLUP); // Opto-switch input with pull-up
+  attachInterrupt(digitalPinToInterrupt(2), count, CHANGE); // Attach count ISR to pin 2 on CHANGE
+
+  pinMode(LED_BUILTIN, OUTPUT); // Set LED pin as output
+} //
+
+void loop() //
+{
+  unsigned long DeltaT = millis() - PrevTime; // Calculate time since last report
+  if(DeltaT > 1000) // Report roughly every second
+  {
+    // Calculations based on pulse count and time elapsed
+    DeltaTete = (0.5*NumOfPulses*360)/(PulsesPerRevolution); // Calculate angle change
+    AngularVelocity = 1000.0*DeltaTete/DeltaT; // Calculate velocity (deg/s)
+    Teta = Teta + DeltaTete; // Calculate total angle
+
+    Serial.print("Angular Velocity (deg/s): "); //
+    Serial.println(AngularVelocity); //
+    Serial.print("Tete (degree): "); //
+    Serial.println(Teta); //
+
+    PrevTime = millis(); // Update time marker
+    NumOfPulses = 0; // Reset pulse count
+  } //
+
+} //
+
+void count() // ISR for opto-switch interrupt
+{
+  NumOfPulses++; // Increment pulse count
+
+  if(LEDstate) // Toggle LED state
+  {
+    digitalWrite(LED_BUILTIN, HIGH); // Turn the LED on
+  } //
+  else //
+  {
+    digitalWrite(LED_BUILTIN, LOW); // Turn the LED off
+  } //
+  LEDstate = !LEDstate; // Toggle LED state variable
+} //
+\end{lstlisting}
+
+\end{document}
